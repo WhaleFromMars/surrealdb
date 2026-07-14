@@ -9,9 +9,13 @@ use reblessive::TreeStack;
 use surrealdb_types::{Error as TypesError, QueryError, ToSql};
 #[cfg(not(target_family = "wasm"))]
 use tokio::spawn;
+#[cfg(not(target_family = "wasm"))]
+use tokio::time::{sleep, timeout as time_timeout};
 use tracing::instrument;
 #[cfg(target_family = "wasm")]
 use wasm_bindgen_futures::spawn_local as spawn;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::{sleep, timeout as time_timeout};
 use web_time::Instant;
 
 use crate::catalog::providers::{
@@ -514,7 +518,7 @@ impl Executor {
 		let _timeout_guard = self.ctx.timeout().map(|timeout| {
 			let token = cancellation.clone();
 			AbortOnDrop(tokio::spawn(async move {
-				tokio::time::sleep(timeout).await;
+				sleep(timeout).await;
 				token.cancel();
 			}))
 		});
@@ -1033,7 +1037,7 @@ impl Executor {
 
 		let exec_result = match kvs.transaction_timeout() {
 			Some(timeout) => {
-				match tokio::time::timeout(
+				match time_timeout(
 					timeout,
 					self.execute_plan_in_transaction(Arc::clone(&txn), start, plan),
 				)
@@ -1151,7 +1155,7 @@ impl Executor {
 		match kvs.transaction_timeout() {
 			Some(timeout) => {
 				let start_results = self.results.len();
-				match tokio::time::timeout(
+				match time_timeout(
 					timeout,
 					self.execute_begin_statement_inner(kvs, Arc::clone(&txn), stream),
 				)

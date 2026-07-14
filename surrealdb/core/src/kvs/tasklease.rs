@@ -6,10 +6,13 @@ use chrono::{DateTime, Duration, Utc};
 use rand::Rng;
 use revision::revisioned;
 use serde::{Deserialize, Serialize};
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::sleep;
 use tokio_util::sync::CancellationToken;
 use tracing::trace;
 use uuid::Uuid;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::sleep;
 use web_time::Instant;
 
 use crate::err::Error;

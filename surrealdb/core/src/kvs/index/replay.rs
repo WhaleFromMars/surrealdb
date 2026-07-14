@@ -7,8 +7,11 @@ use chrono::Utc;
 use reblessive::TreeStack;
 use revision::revisioned;
 use serde::{Deserialize, Serialize};
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::sleep;
 use uuid::Uuid;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::sleep;
 use web_time::Instant;
 
 use super::builder::Building;

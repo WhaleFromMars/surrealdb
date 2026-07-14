@@ -3,6 +3,10 @@
 //! This provides an async sleep function that respects the context cancellation.
 
 use anyhow::Result;
+#[cfg(not(target_family = "wasm"))]
+use tokio::time::sleep;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::sleep;
 
 use crate::exec::function::FunctionRegistry;
 use crate::exec::physical_expr::EvalContext;
@@ -31,7 +35,7 @@ async fn sleep_impl(ctx: &EvalContext<'_>, args: Vec<Value>) -> Result<Value> {
 
 	// Sleep with cancellation support
 	tokio::select! {
-		_ = tokio::time::sleep(duration.0) => Ok(Value::None),
+		_ = sleep(duration.0) => Ok(Value::None),
 		_ = cancellation.cancelled() => {
 			// Cancelled, return None without error
 			Ok(Value::None)
