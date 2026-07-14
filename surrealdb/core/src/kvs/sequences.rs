@@ -29,8 +29,11 @@ use rand::Rng;
 use revision::revisioned;
 use serde::{Deserialize, Serialize};
 use tokio::sync::{Mutex, RwLock};
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::sleep;
 use uuid::Uuid;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::sleep;
 use web_time::Instant;
 
 use crate::catalog::providers::{DatabaseProvider, NamespaceProvider, TableProvider};

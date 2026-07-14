@@ -25,10 +25,15 @@ use surrealdb_types::{AuthError, Error as TypesError, SurrealValue, object};
 #[cfg(not(target_family = "wasm"))]
 use tokio::spawn;
 use tokio::sync::Notify;
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::{Instant, sleep, timeout, timeout_at};
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, instrument, trace, warn};
 use uuid::Uuid;
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::{sleep, timeout, timeout_at};
 
 use super::api::{BoxFut, Transactable};
 use super::tr::Transactor;

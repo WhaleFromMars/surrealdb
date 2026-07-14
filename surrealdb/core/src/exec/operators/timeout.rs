@@ -7,6 +7,12 @@
 use std::sync::Arc;
 
 use futures::StreamExt;
+#[cfg(not(target_family = "wasm"))]
+use tokio::time::{Instant, timeout};
+#[cfg(target_family = "wasm")]
+use wasmtimer::std::Instant;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::timeout;
 
 use crate::err::Error;
 use crate::exec::{
@@ -122,19 +128,19 @@ impl ExecOperator for Timeout {
 			let std_duration: std::time::Duration = duration.0;
 
 			// Create a timeout future
-			let timeout_instant = tokio::time::Instant::now() + std_duration;
+			let timeout_instant = Instant::now() + std_duration;
 
 			futures::pin_mut!(input_stream);
 
 			loop {
 				// Check if we've exceeded the timeout
-				let remaining = timeout_instant.saturating_duration_since(tokio::time::Instant::now());
+				let remaining = timeout_instant.saturating_duration_since(Instant::now());
 				if remaining.is_zero() {
 					Err(ControlFlow::Err(anyhow::anyhow!(Error::QueryTimedout(duration))))?;
 				}
 
 				// Wait for next batch with timeout
-				let batch_result = tokio::time::timeout(
+				let batch_result = timeout(
 					remaining,
 					input_stream.next()
 				).await;

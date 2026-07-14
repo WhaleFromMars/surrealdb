@@ -21,9 +21,12 @@ use anyhow::Result;
 use chrono::Utc;
 use futures::future::try_join_all;
 use tokio::sync::{Mutex, Notify};
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::sleep;
 use tracing::Instrument;
 use uuid::Uuid;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::sleep;
 use web_time::Instant;
 
 use super::api::{

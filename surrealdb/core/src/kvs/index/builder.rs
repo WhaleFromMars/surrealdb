@@ -9,10 +9,13 @@ use futures::channel::oneshot::{Receiver, Sender, channel};
 #[cfg(not(target_family = "wasm"))]
 use tokio::spawn;
 use tokio::sync::RwLock;
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::sleep;
 use uuid::Uuid;
 #[cfg(target_family = "wasm")]
 use wasm_bindgen_futures::spawn_local as spawn;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::sleep;
 use web_time::Instant;
 
 use super::state::{

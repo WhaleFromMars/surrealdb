@@ -1,5 +1,8 @@
 use anyhow::Result;
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::timeout;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::timeout;
 
 use crate::ctx::FrozenContext;
 use crate::dbs::Options;

@@ -1,6 +1,9 @@
 use anyhow::Result;
 use chrono::Utc;
+#[cfg(not(target_family = "wasm"))]
 use tokio::time::sleep;
+#[cfg(target_family = "wasm")]
+use wasmtimer::tokio::sleep;
 
 use super::builder::{IndexKey, IndexMutation};
 use super::state::{
