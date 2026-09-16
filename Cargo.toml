@@ -24,6 +24,8 @@ members = [
     "surrealism/macros",
     "surrealism/runtime",
     "surrealism/types",
+    # Browser storage adapter
+    "vendor/indxdb",
     # Other
     "profiling",
 ]
@@ -71,7 +73,7 @@ surrealism-types = { version = "0.5.0-beta.1", path = "surrealism/types", defaul
 # External surreal crates
 affinitypool = "0.7.0"
 dmp = "0.2.3"
-indxdb = "0.12.0"
+indxdb = { version = "0.12.0", path = "vendor/indxdb" }
 lexicmp = "0.2.0"
 revision = { version = "0.30.0", features = [
     "bytes",
